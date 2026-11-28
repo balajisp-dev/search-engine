@@ -3,6 +3,7 @@
 //! Reads the segments the Python engine writes (engine_py/segment.py) and will run the search
 //! loops (daat / wand / bmw) behind one Python call per query.
 
+pub mod block_cursor;
 pub mod blocks;
 pub mod cursor;
 pub mod delta;

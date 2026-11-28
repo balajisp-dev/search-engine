@@ -8,5 +8,6 @@ pub mod blocks;
 pub mod cursor;
 pub mod delta;
 pub mod scoring;
+pub mod segment;
 pub mod topk;
 pub mod varint;

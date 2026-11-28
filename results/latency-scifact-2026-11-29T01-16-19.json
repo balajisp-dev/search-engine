@@ -1,0 +1,132 @@
+{
+  "dataset": "scifact",
+  "date": "2026-11-29T01:16:19",
+  "git_commit": "675a823-dirty",
+  "num_queries": 300,
+  "num_docs": 5183,
+  "index_s": 0.7700885829981416,
+  "by_k": [
+    {
+      "k": 10,
+      "modes": {
+        "taat": {
+          "p50_ms": 2.399520977633074,
+          "p99_ms": 6.020327445585281,
+          "mean_ms": 2.488509471101376,
+          "postings_scored_per_query": 4461.393333333333,
+          "blocks_decoded_per_query": 40.346666666666664,
+          "mismatches_vs_taat": 0
+        },
+        "daat": {
+          "p50_ms": 7.199916988611221,
+          "p99_ms": 22.24912214674987,
+          "mean_ms": 7.994182912128356,
+          "postings_scored_per_query": 4232.716666666666,
+          "blocks_decoded_per_query": 38.36,
+          "mismatches_vs_taat": 0
+        },
+        "wand": {
+          "p50_ms": 3.402166476007551,
+          "p99_ms": 11.903375939000396,
+          "mean_ms": 3.9699106894355887,
+          "postings_scored_per_query": 1360.4866666666667,
+          "blocks_decoded_per_query": 38.21,
+          "mismatches_vs_taat": 0
+        },
+        "bmw": {
+          "p50_ms": 4.765979509102181,
+          "p99_ms": 16.908907977631312,
+          "mean_ms": 5.569735267975679,
+          "postings_scored_per_query": 1292.4866666666667,
+          "blocks_decoded_per_query": 38.20333333333333,
+          "mismatches_vs_taat": 0
+        },
+        "rust-daat": {
+          "p50_ms": 0.12325050192885101,
+          "p99_ms": 0.47092292341403635,
+          "mean_ms": 0.14553447428625077,
+          "postings_scored_per_query": 4232.716666666666,
+          "blocks_decoded_per_query": 38.36,
+          "mismatches_vs_taat": 0
+        },
+        "rust-wand": {
+          "p50_ms": 0.10035399463959038,
+          "p99_ms": 0.41230624541640276,
+          "mean_ms": 0.120944032096304,
+          "postings_scored_per_query": 1360.4866666666667,
+          "blocks_decoded_per_query": 38.21,
+          "mismatches_vs_taat": 0
+        },
+        "rust-bmw": {
+          "p50_ms": 0.09791651973500848,
+          "p99_ms": 0.40480041527189287,
+          "mean_ms": 0.11737613453684996,
+          "postings_scored_per_query": 1247.8833333333334,
+          "blocks_decoded_per_query": 38.20333333333333,
+          "mismatches_vs_taat": 0
+        }
+      }
+    },
+    {
+      "k": 100,
+      "modes": {
+        "taat": {
+          "p50_ms": 2.4179999891202897,
+          "p99_ms": 6.198009925428774,
+          "mean_ms": 2.526184314241012,
+          "postings_scored_per_query": 4461.393333333333,
+          "blocks_decoded_per_query": 40.346666666666664,
+          "mismatches_vs_taat": 0
+        },
+        "daat": {
+          "p50_ms": 7.396478962618858,
+          "p99_ms": 22.405701181269244,
+          "mean_ms": 8.12748558120802,
+          "postings_scored_per_query": 4232.716666666666,
+          "blocks_decoded_per_query": 38.36,
+          "mismatches_vs_taat": 0
+        },
+        "wand": {
+          "p50_ms": 5.548687477130443,
+          "p99_ms": 17.758054999867454,
+          "mean_ms": 6.242876525308626,
+          "postings_scored_per_query": 2467.5133333333333,
+          "blocks_decoded_per_query": 38.333333333333336,
+          "mismatches_vs_taat": 0
+        },
+        "bmw": {
+          "p50_ms": 8.133312512654811,
+          "p99_ms": 25.59920079715084,
+          "mean_ms": 9.177342484278295,
+          "postings_scored_per_query": 2386.98,
+          "blocks_decoded_per_query": 38.32666666666667,
+          "mismatches_vs_taat": 0
+        },
+        "rust-daat": {
+          "p50_ms": 0.1532500027678907,
+          "p99_ms": 0.4977637546835465,
+          "mean_ms": 0.1743045561791708,
+          "postings_scored_per_query": 4232.716666666666,
+          "blocks_decoded_per_query": 38.36,
+          "mismatches_vs_taat": 0
+        },
+        "rust-wand": {
+          "p50_ms": 0.14391652075573802,
+          "p99_ms": 0.5087691999506202,
+          "mean_ms": 0.16996198353202394,
+          "postings_scored_per_query": 2467.5133333333333,
+          "blocks_decoded_per_query": 38.333333333333336,
+          "mismatches_vs_taat": 0
+        },
+        "rust-bmw": {
+          "p50_ms": 0.1441455096937716,
+          "p99_ms": 0.5185059702489523,
+          "mean_ms": 0.17041984344056496,
+          "postings_scored_per_query": 2357.036666666667,
+          "blocks_decoded_per_query": 38.32666666666667,
+          "mismatches_vs_taat": 0
+        }
+      }
+    }
+  ]
+}

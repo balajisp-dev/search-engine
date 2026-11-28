@@ -13,11 +13,15 @@
 
 use std::path::Path;
 
-use pyo3::exceptions::PyIOError;
+use pyo3::exceptions::{PyIOError, PyValueError};
 use pyo3::prelude::*;
 
 use crate::cursor::EXHAUSTED;
+use crate::search::{Mode, search};
 use crate::segment::Segment;
+
+/// What seg.search returns to Python: (results, postings_scored, blocks_decoded).
+type SearchResult = (Vec<(u32, f64)>, u64, u64);
 
 /// A segment, as a Python class: `engine_rs.Segment(path)`.
 /// #[pyclass] = "PyO3, make this struct usable as a Python object".
@@ -69,6 +73,25 @@ impl PySegment {
             cursor.next();
         }
         postings
+    }
+
+    /// Python: seg.search([(term, count), ...], k, mode) -> (results, postings_scored, blocks_decoded)
+    /// One call per query. `terms` are the DISTINCT analyzed query terms with their counts;
+    /// `mode` is "daat", "wand" or "bmw"; results are (doc position, score), best first.
+    fn search(&self, terms: Vec<(String, u32)>, k: usize, mode: &str) -> PyResult<SearchResult> {
+        let mode = match mode {
+            "daat" => Mode::Daat,
+            "wand" => Mode::Wand,
+            "bmw" => Mode::Bmw,
+            other => {
+                return Err(PyValueError::new_err(format!(
+                    "mode must be daat, wand or bmw, got {other:?}"
+                )));
+            }
+        };
+        let terms: Vec<(&str, u32)> = terms.iter().map(|(t, c)| (t.as_str(), *c)).collect();
+        let (results, stats) = search(&self.inner, &terms, k, mode);
+        Ok((results, stats.postings_scored, stats.blocks_decoded))
     }
 }
 

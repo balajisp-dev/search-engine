@@ -1,10 +1,10 @@
-"""Latency benchmark: the four MyBM25Retriever search modes, side by side.
+"""Latency benchmark: every MyBM25Retriever search mode (Python and Rust), side by side.
 
     python scripts/bench_latency.py --dataset scifact
     python scripts/bench_latency.py --dataset fiqa --ks 10 100
 
 Indexes the corpus once, then opens that one segment with a retriever per mode (taat, daat, wand,
-bmw). After one untimed warm-up pass, every query is run by every mode back to back, so machine
+bmw in Python; rust-daat, rust-wand, rust-bmw through engine_rs). After one untimed warm-up pass, every query is run by every mode back to back, so machine
 noise hits all modes alike. Each mode's top k is checked against taat (they must be identical).
 
 Prints a table and saves results/latency-<dataset>-<timestamp>.json (with the git commit) and a
@@ -22,7 +22,6 @@ import numpy
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from engine_py.bm25 import MyBM25Retriever  # noqa: E402
-from engine_py.segment import SegmentReader  # noqa: E402
 from harness.datasets import load_dataset  # noqa: E402
 from harness.run_eval import INDEXES_DIR, RESULTS_DIR, git_commit  # noqa: E402
 
@@ -40,7 +39,7 @@ def open_retrievers(dataset) -> tuple[dict[str, MyBM25Retriever], float]:
     for mode in MODES:
         if mode not in retrievers:
             retriever = MyBM25Retriever(indexes_dir=path, mode=mode)
-            retriever.segment_reader = SegmentReader(retriever.path)
+            retriever.open_segment()
             retrievers[mode] = retriever
     return retrievers, index_s
 
@@ -80,26 +79,27 @@ def bench(dataset, retrievers: dict[str, MyBM25Retriever], k: int) -> dict[str, 
 
 def print_table(dataset_name: str, k: int, rows: dict[str, dict]) -> None:
     print(f"\n{dataset_name}  k={k}")
-    print(f"{'mode':<6}{'p50 ms':>9}{'p99 ms':>9}{'postings/q':>12}{'blocks/q':>10}{'mismatch':>10}")
+    print(f"{'mode':<11}{'p50 ms':>9}{'p99 ms':>9}{'postings/q':>12}{'blocks/q':>10}{'mismatch':>10}")
     for mode, r in rows.items():
-        print(f"{mode:<6}{r['p50_ms']:>9.2f}{r['p99_ms']:>9.2f}{r['postings_scored_per_query']:>12.0f}"
+        print(f"{mode:<11}{r['p50_ms']:>9.2f}{r['p99_ms']:>9.2f}{r['postings_scored_per_query']:>12.0f}"
               f"{r['blocks_decoded_per_query']:>10.0f}{r['mismatches_vs_taat']:>10}")
 
 
 def plot(run: dict, path: Path) -> None:
     """Three small multiples (one measure each, never a dual axis): bars per mode, one series per k."""
     import matplotlib
+    import matplotlib.ticker
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     series_colors = ["#2a78d6", "#eb6834"]   # categorical slots 1, 2 (validated: CVD dE 24.7)
     text, muted, grid, surface = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
-    panels = [("p50_ms", "p50 latency (ms)"),
+    panels = [("p50_ms", "p50 latency (ms, log scale)"),
               ("postings_scored_per_query", "Postings scored per query"),
               ("blocks_decoded_per_query", "Blocks decoded per query")]
     ks = [entry["k"] for entry in run["by_k"]]
 
-    fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), facecolor=surface)
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.6), facecolor=surface)
     width = 0.8 / len(ks)
     for ax, (key, title) in zip(axes, panels):
         ax.set_facecolor(surface)
@@ -109,7 +109,10 @@ def plot(run: dict, path: Path) -> None:
             ax.bar(xs, values, width=width - 0.03, color=series_colors[i % 2], label=f"k={entry['k']}",
                    zorder=2)
         ax.set_title(title, color=text, fontsize=11, loc="left")
-        ax.set_xticks(range(len(MODES)), MODES, color=text)
+        ax.set_xticks(range(len(MODES)), [m.replace("-", "\n") for m in MODES], color=text)
+        if key == "p50_ms":
+            ax.set_yscale("log")  # Rust is ~50x faster than Python: a linear axis would hide its bars
+            ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
         ax.tick_params(axis="y", colors=muted, labelsize=9)
         ax.tick_params(axis="x", length=0)
         ax.grid(axis="y", color=grid, linewidth=0.8, zorder=0)

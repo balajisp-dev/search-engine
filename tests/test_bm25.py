@@ -157,11 +157,20 @@ def test_ranking_matches_bm25s_on_scifact(tmp_path):
         assert ids(mine.search(query,10)) == ids(reference.search(query,10)), q_id
 
 
-# ---- search modes: taat, daat, wand and bmw must return exactly the same top k ----
+# ---- search modes: every mode (Python and Rust) must return exactly the same top k as taat ----
+
+try:
+    import engine_rs  # noqa: F401
+    HAVE_RUST=True
+except ImportError:
+    HAVE_RUST=False
+# the rust-* modes run only when engine_rs is built (cd engine_rs && maturin develop --release)
+AVAILABLE_MODES=MyBM25Retriever.MODES if HAVE_RUST else MyBM25Retriever.PYTHON_MODES
+OTHER_MODES=[m for m in AVAILABLE_MODES if m!="taat"]
 
 TOY_QUERIES=["cats","fish","cats fish","dogs swim fish","fish fish cats","zebra"]
 
-@pytest.mark.parametrize("mode",["daat","wand","bmw"])
+@pytest.mark.parametrize("mode",OTHER_MODES)
 def test_modes_match_taat_on_toy(tmp_path,mode):
     taat=MyBM25Retriever(indexes_dir=tmp_path/"taat",mode="taat")
     other=MyBM25Retriever(indexes_dir=tmp_path/mode,mode=mode)
@@ -186,7 +195,7 @@ def scifact_modes(tmp_path_factory):
     dataset=load_dataset("scifact")
     path=tmp_path_factory.mktemp("scifact")
     retrievers={}
-    for mode in MyBM25Retriever.MODES:
+    for mode in AVAILABLE_MODES:
         retriever=MyBM25Retriever(indexes_dir=path/mode,mode=mode)
         retriever.index(dataset.corpus)
         retrievers[mode]=retriever
@@ -198,17 +207,23 @@ def test_modes_match_taat_on_scifact(scifact_modes,k):
     dataset,retrievers=scifact_modes
     for q_id,query in dataset.queries.items():
         expected=ids(retrievers["taat"].search(query,k))
-        for mode in ("daat","wand","bmw"):
+        for mode in OTHER_MODES:
             assert ids(retrievers[mode].search(query,k)) == expected, (mode,q_id,k)
 
 @needs_scifact
 def test_skipping_scores_fewer_postings_on_scifact(scifact_modes):
     dataset,retrievers=scifact_modes
     scored={}
-    for mode in ("daat","wand","bmw"):
+    for mode in OTHER_MODES:
         retriever=retrievers[mode]
         retriever.stats={"postings_scored":0,"blocks_decoded":0}
         for query in dataset.queries.values():
             retriever.search(query,10)
         scored[mode]=retriever.stats["postings_scored"]
     assert scored["bmw"] < scored["wand"] < scored["daat"]
+    if HAVE_RUST:
+        assert scored["rust-bmw"] < scored["rust-wand"] < scored["rust-daat"]
+
+@pytest.mark.skipif(not HAVE_RUST,reason="engine_rs not built")
+def test_rust_modes_are_listed():
+    assert MyBM25Retriever(mode="rust-bmw").name == "my-bm25-rust-bmw"

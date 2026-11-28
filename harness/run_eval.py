@@ -64,9 +64,9 @@ def run_eval(dataset:Dataset,retriever:Retriever):
 
 def print_scorecard(dataset_name:str,results:list[dict]):
     print(f"\n{dataset_name}")
-    print(f"{'Retriever':<14}{'nDCG@10':>9}{'Recall@100':>12}{'MRR@10':>8}{'p50 ms':>9}{'p99 ms':>9}{'index s':>9}")
+    print(f"{'Retriever':<18}{'nDCG@10':>9}{'Recall@100':>12}{'MRR@10':>8}{'p50 ms':>9}{'p99 ms':>9}{'index s':>9}")
     for r in results:
-        print(f"{r['retriever']:<14}{r['ndcg@10']:>9.4f}{r['recall@100']:>12.4f}{r['mrr@10']:>8.4f}"
+        print(f"{r['retriever']:<18}{r['ndcg@10']:>9.4f}{r['recall@100']:>12.4f}{r['mrr@10']:>8.4f}"
               f"{r['p50_ms']:>9.2f}{r['p99_ms']:>9.2f}{r['index_s']:>9.2f}")
 
 def git_commit()->str:
@@ -98,6 +98,12 @@ if __name__=="__main__":
     parser.add_argument("--dataset", default="scifact")
     arg=parser.parse_args()
     dataset=load_dataset(dataset_name=arg.dataset)
-    results=[run_eval(dataset,BM25sRetriever()),run_eval(dataset,MyBM25Retriever(indexes_dir=INDEXES_DIR/dataset.name)),run_eval(dataset,DenseRetriever())]
+    results=[run_eval(dataset,BM25sRetriever()),run_eval(dataset,MyBM25Retriever(indexes_dir=INDEXES_DIR/dataset.name))]
+    try:
+        # the Rust engine gets its own index folder, so it never rewrites files the Python one has mmapped
+        results.append(run_eval(dataset,MyBM25Retriever(indexes_dir=INDEXES_DIR/f"{dataset.name}-rust",mode="rust-bmw")))
+    except ImportError as e:
+        print(f"skipping my-bm25-rust-bmw: {e}")
+    results.append(run_eval(dataset,DenseRetriever()))
     print_scorecard(dataset.name,results)
     print(f"\nsaved {save_results(dataset,results).relative_to(RESULTS_DIR.parent)}")

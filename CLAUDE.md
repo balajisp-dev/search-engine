@@ -25,11 +25,11 @@ and explains. Don't write the learning parts for me unless I ask.
 1. In-memory inverted index + BM25 (weeks 2–3): match baseline nDCG@10 within ~1% ✅
 2. On-disk segments, postings compression (delta + varint, blocks), skip lists, mmap (weeks 4–5) ✅
 3. WAND → Block-Max WAND top-k; latency chart (week 6) ✅
-3.5. Rust core (weeks 7–8, hard 2-week time box) ← CURRENT
+3.5. Rust core (weeks 7–8, hard 2-week time box) ✅
    Port varint, segment reader, cursor and daat/wand/bmw to Rust (PyO3 + maturin); Python keeps
    the writer, analyzer, taat (as the reference) and the harness. One Rust call per query.
    Done when: all-modes test passes against Rust, nDCG@10 = 0.6863, latency chart re-run.
-4. HNSW from scratch, in Rust; recall-vs-latency vs FAISS (weeks 9–10)
+4. HNSW from scratch, in Rust; recall-vs-latency vs FAISS (weeks 9–10) ← CURRENT
 5. Hybrid: RRF + weighted fusion (week 11)
 6. Deletes (tombstones), updates, tiered merge policy (week 12)
 7. Explain API + glass-box UI + Tamil-English analyzer (week 13)

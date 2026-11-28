@@ -51,3 +51,5 @@ Scope guardrails: single node only, no fancy query syntax. Never cut the eval ha
 - Eval: `python -m harness.run_eval --dataset scifact`
 - Latency by search mode (taat/daat/wand/bmw) + chart: `python scripts/bench_latency.py --dataset scifact`
 - Tests: `pytest`
+- Rust core: `cd engine_rs && cargo test` (pure Rust); `maturin develop --release` (with the venv
+  active) builds/installs the `engine_rs` Python module — re-run after every Rust change

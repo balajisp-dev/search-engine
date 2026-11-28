@@ -11,3 +11,6 @@ pub mod scoring;
 pub mod segment;
 pub mod topk;
 pub mod varint;
+
+#[cfg(feature = "python")]
+mod python;

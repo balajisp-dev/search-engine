@@ -72,8 +72,9 @@ def print_scorecard(dataset_name:str,results:list[dict]):
 def git_commit()->str:
     repo=RESULTS_DIR.parent
     commit=subprocess.run(["git","rev-parse","--short","HEAD"],capture_output=True,text=True,cwd=repo).stdout.strip() or "unknown"
-    # mark runs made with uncommitted changes, so a result can't be mistaken for that commit's code
-    dirty=subprocess.run(["git","status","--porcelain"],capture_output=True,text=True,cwd=repo).stdout.strip()
+    # mark runs made with uncommitted changes to tracked files, so a result can't be mistaken for
+    # that commit's code (untracked files, like a local scratch folder, are ignored)
+    dirty=subprocess.run(["git","status","--porcelain","--untracked-files=no"],capture_output=True,text=True,cwd=repo).stdout.strip()
     return f"{commit}-dirty" if dirty else commit
 
 def save_results(dataset:Dataset,results:list[dict])->Path:

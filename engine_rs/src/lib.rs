@@ -7,11 +7,13 @@ pub mod block_cursor;
 pub mod blocks;
 pub mod cursor;
 pub mod delta;
+pub mod hnsw;
 pub mod scoring;
 pub mod search;
 pub mod segment;
 pub mod topk;
 pub mod varint;
+pub mod vectors;
 
 #[cfg(feature = "python")]
 mod python;
